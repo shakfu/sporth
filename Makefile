@@ -2,7 +2,9 @@ default: sporth
 
 MASTER_MAKEFILE=1
 
-CFLAGS += -O3 -fPIC -I/usr/local/include -Wall -ansi
+SOUNDPIPE_PATH = ./soundpipe
+CFLAGS := -O3 -fPIC -I/usr/local/include -I/opt/homebrew/include -I$(SOUNDPIPE_PATH)/h -Wall -ansi
+LDFLAGS := -L$(SOUNDPIPE_PATH) -L/opt/homebrew/lib
 
 include config.mk
 ifdef DEBUG_MODE
@@ -59,7 +61,7 @@ ugens/%.o: ugens/%.c
 	$(CC) $(CFLAGS) -g -Ih -I. -c $< -o $@
 
 util/jack_wrapper: util/jack_wrapper.c
-	$(CC) $< -ljack $(LIBS) -o jack_wrapper -lm
+	$(CC) $< -ljack $(LDFLAGS) $(LIBS) -o jack_wrapper -lm
 
 val: util/val
 
@@ -78,11 +80,11 @@ util/float2bin: util/float2bin.c
 
 jacksporth: util/jacksporth
 util/jacksporth: util/jacksporth.c libsporth.a
-	$(CC) $< -L. -lsporth $(LIBS) -lm -ljack -llo -o $@ 
+	$(CC) $< -L. $(LDFLAGS) -lsporth $(LIBS) -lm -ljack -llo -o $@ 
 
 sporthdot: util/sporthdot
 util/sporthdot: util/sporthdot.c libsporth.a
-	$(CC) $< $(CFLAGS) -Ih libsporth.a $(LIBS) -lm -o $@
+	$(CC) $< $(CFLAGS) $(LDFLAGS) -Ih libsporth.a $(LIBS) -lm -o $@
 
 lsys: util/lsys
 util/lsys: ugens/lsys.c
@@ -91,10 +93,10 @@ util/lsys: ugens/lsys.c
 sporth_tex: util/sporth_tex
 
 util/sporth_tex: util/sporth_tex.c libsporth.a
-	$(CC) -Ih $(CFLAGS) $< -o $@ libsporth.a $(LIBS)
+	$(CC) -Ih $(CFLAGS) $(LDFLAGS) $< -o $@ libsporth.a $(LIBS)
 
 sporth: sporth.c $(OBJ) h/ugens.h
-	$(CC) sporth.c -L/usr/local/lib $(CFLAGS) -g -Ih -o $@ $(OBJ) $(KOBJ) $(LIBS) 
+	$(CC) sporth.c -L/usr/local/lib $(LDFLAGS) $(CFLAGS) -g -Ih -o $@ $(OBJ) $(KOBJ) $(LIBS) 
 
 libsporth.a: $(OBJ) sporth.h
 	$(AR) rcs libsporth.a $(KOBJ) $(OBJ) 
