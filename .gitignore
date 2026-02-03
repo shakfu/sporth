@@ -3,6 +3,8 @@
 *.swp
 *.a
 *.dSYM
+.DS_Store
+build/
 sporth
 playground
 sp_dict.lua
