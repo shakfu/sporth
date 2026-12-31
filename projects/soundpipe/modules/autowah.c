@@ -170,7 +170,7 @@ static void addVerticalSlider(void* ui_interface, const char* label, FAUSTFLOAT*
 
 int sp_autowah_create(sp_autowah **p)
 {
-    *p = malloc(sizeof(sp_autowah));
+    *p = calloc(1, sizeof(sp_autowah));
     return SP_OK;
 }
 

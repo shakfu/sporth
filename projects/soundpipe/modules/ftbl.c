@@ -16,6 +16,7 @@
 /* initialize constants in ftable */
 int sp_ftbl_init(sp_data *sp, sp_ftbl *ft, size_t size)
 {
+    if(size < 1) size = 1;
     ft->size = size;
     ft->sicvt = 1.0 * SP_FT_MAXLEN / sp->sr;
     ft->lobits = log2(SP_FT_MAXLEN / size);
@@ -29,6 +30,7 @@ int sp_ftbl_create(sp_data *sp, sp_ftbl **ft, size_t size)
 {
     *ft = malloc(sizeof(sp_ftbl));
     sp_ftbl *ftp = *ft;
+    if(size < 1) size = 1;
     ftp->tbl = malloc(sizeof(SPFLOAT) * (size + 1));
     memset(ftp->tbl, 0, sizeof(SPFLOAT) * (size + 1));
 
@@ -38,6 +40,11 @@ int sp_ftbl_create(sp_data *sp, sp_ftbl **ft, size_t size)
 
 int sp_ftbl_bind(sp_data *sp, sp_ftbl **ft, SPFLOAT *tbl, size_t size)
 {
+    /* the caller owns tbl, so an empty table cannot be resized here */
+    if(size < 1) {
+        *ft = NULL;
+        return SP_NOT_OK;
+    }
     *ft = malloc(sizeof(sp_ftbl));
     sp_ftbl *ftp = *ft;
     ftp->tbl = tbl;
@@ -371,6 +378,8 @@ int sp_gen_rand(sp_data *sp, sp_ftbl *ft, const char *argstring)
             }
         }
     }
+    /* keep one element: readers compute index % size */
+    if (pos < 1) pos = 1;
     if (pos <= ft->size) {
         ft->size = pos;
     }

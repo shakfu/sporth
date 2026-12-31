@@ -243,9 +243,11 @@ static void calc_pitch(float *w, int len, float *per)
         }
     }
 
-    /* consider adjacent values */
-    rm = r[rpos-1];
-    rp = r[rpos+1];
+    /* consider adjacent values; rpos is 0 when no peak was found */
+    if(rpos > 0) {
+        rm = r[rpos-1];
+        rp = r[rpos+1];
+    }
 
 #if 0
     {

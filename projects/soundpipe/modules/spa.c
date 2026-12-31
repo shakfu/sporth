@@ -5,7 +5,7 @@
 
 int sp_spa_create(sp_spa **p)
 {
-    *p = malloc(sizeof(sp_spa));
+    *p = calloc(1, sizeof(sp_spa));
     return SP_OK;
 }
 

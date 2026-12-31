@@ -28,6 +28,7 @@ int sp_createn(sp_data **spp, int nchan)
     *spp = (sp_data *) malloc(sizeof(sp_data));
     sp_data *sp = *spp;
     sprintf(sp->filename, "test.wav");
+    if(nchan < 1) nchan = 1;
     sp->nchan = nchan;
     SPFLOAT *out = malloc(sizeof(SPFLOAT) * sp->nchan);
     *out = 0;

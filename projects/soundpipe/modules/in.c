@@ -3,14 +3,14 @@
 
 int sp_in_create(sp_in **p)
 {
-    *p = malloc(sizeof(sp_in));
+    *p = calloc(1, sizeof(sp_in));
     return SP_OK;
 }
 
 int sp_in_destroy(sp_in **p)
 {
     sp_in *pp = *p;
-    fclose(pp->fp);
+    if (pp->fp != NULL) fclose(pp->fp);
     free(*p);
     return SP_OK;
 }

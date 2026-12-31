@@ -158,7 +158,7 @@ static void addHorizontalSlider(void* ui_interface, const char* label, FAUSTFLOA
 
 int sp_bltriangle_create(sp_bltriangle **p)
 {
-    *p = malloc(sizeof(sp_bltriangle));
+    *p = calloc(1, sizeof(sp_bltriangle));
     return SP_OK;
 }
 

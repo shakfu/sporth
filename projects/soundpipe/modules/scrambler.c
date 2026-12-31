@@ -11,6 +11,10 @@ int sp_gen_scrambler(sp_data *sp, sp_ftbl *src, sp_ftbl **dest)
 
     uint32_t size = (src->size % 2 == 0) ? src->size : src->size - 1;
     sp_ftbl *dst;
+
+    *dest = NULL;
+    if (size < 2) return SP_NOT_OK;
+
     sp_ftbl_create(sp, &dst, size);
     kiss_fftr_cfg fft, ifft;
     kiss_fft_cpx *tmp;
@@ -46,8 +50,9 @@ int sp_gen_scrambler(sp_data *sp, sp_ftbl *src, sp_ftbl **dest)
         }
     }
 
-    for(i = 0; i < size; i++) {
-       dst->tbl[i] /= max;
+    /* a silent source has no peak to normalize to */
+    if (max > 0) {
+        for(i = 0; i < size; i++) dst->tbl[i] /= max;
     }
 
     kiss_fftr_free(fft);

@@ -29,6 +29,9 @@ int sp_gen_padsynth(sp_data *sp, sp_ftbl *ps, sp_ftbl *amps,
     SPFLOAT *A = amps->tbl;
     SPFLOAT *smp = ps->tbl;
 
+    /* the real FFT only supports even sizes */
+    if (N < 2 || N % 2 != 0) return SP_NOT_OK;
+
     SPFLOAT *freq_amp = malloc((N / 2) * sizeof(SPFLOAT));
     SPFLOAT *freq_phase = malloc((N / 2) * sizeof(SPFLOAT));
 

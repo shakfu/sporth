@@ -292,7 +292,7 @@ void computejcrev(jcrev* dsp, int count, FAUSTFLOAT** inputs, FAUSTFLOAT** outpu
 
 int sp_jcrev_create(sp_jcrev **p)
 {
-    *p = malloc(sizeof(sp_jcrev));
+    *p = calloc(1, sizeof(sp_jcrev));
     return SP_OK;
 }
 

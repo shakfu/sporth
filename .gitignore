@@ -5,7 +5,7 @@
 *.dSYM
 .DS_Store
 build/
-sporth
+/sporth
 playground
 sp_dict.lua
 TODO.txt

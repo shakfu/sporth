@@ -140,7 +140,7 @@ static void addHorizontalSlider(void* ui_interface, const char* label, FAUSTFLOA
 
 int sp_blsquare_create(sp_blsquare **p)
 {
-    *p = malloc(sizeof(sp_blsquare));
+    *p = calloc(1, sizeof(sp_blsquare));
     return SP_OK;
 }
 

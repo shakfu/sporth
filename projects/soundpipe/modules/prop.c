@@ -56,14 +56,14 @@ PTYPE_NULL
 
 int sp_prop_create(sp_prop **p)
 {
-    *p = malloc(sizeof(sp_prop));
+    *p = calloc(1, sizeof(sp_prop));
     return SP_OK;
 }
 
 int sp_prop_destroy(sp_prop **p)
 {
     sp_prop *pp = *p;
-    prop_destroy(&pp->prp);
+    if (pp->prp != NULL) prop_destroy(&pp->prp);
     free(*p);
     return SP_OK;
 }

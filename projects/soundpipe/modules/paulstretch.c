@@ -69,7 +69,7 @@ static void compute_block(sp_data *sp, sp_paulstretch *p) {
 
 int sp_paulstretch_create(sp_paulstretch **p)
 {
-    *p = malloc(sizeof(sp_paulstretch));
+    *p = calloc(1, sizeof(sp_paulstretch));
     return SP_OK;
 }
 

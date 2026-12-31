@@ -49,6 +49,13 @@ static int find_power(int n) {
 
 int sp_mincer_init(sp_data *sp, sp_mincer *p, sp_ftbl *ft, int winsize)
 {
+    int pow;
+
+    /* the FFT needs a power of two, and at least 8 points */
+    if (winsize < 8) winsize = 8;
+    pow = find_power(winsize);
+    winsize = 1 << pow;
+
     p->ft = ft;
     p->idecim = 4;
     p->iN = winsize;
@@ -59,11 +66,7 @@ int sp_mincer_init(sp_data *sp, sp_mincer *p, sp_ftbl *ft, int winsize)
     int N =  p->iN, ui;
     unsigned int size;
     int decim = p->idecim;
-    int pow;
 
-    /* find power to use for fft */
-
-    pow = find_power(winsize);
     /* 2^11 = 2048, the default fftsize, will probably not change */
     sp_fft_init(&p->fft, pow);
 

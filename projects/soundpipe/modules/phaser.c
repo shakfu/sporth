@@ -316,7 +316,7 @@ static void addCheckButton (void* ui_interface, const char* label, FAUSTFLOAT* z
 
 int sp_phaser_create(sp_phaser **p)
 {
-    *p = malloc(sizeof(sp_phaser));
+    *p = calloc(1, sizeof(sp_phaser));
     return SP_OK;
 }
 

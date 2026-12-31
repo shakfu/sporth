@@ -3,9 +3,14 @@
 #include "soundpipe.h"
 #include "openlpc.h"
 
+/* openlpc's analysis window is framesize*3/2 samples, at least 2 and at most
+ * its fixed MAXWINDOW of 1000 */
+#define LPC_MINFRAME 2
+#define LPC_MAXFRAME 667
+
 int sp_lpc_create(sp_lpc **lpc)
 {
-    *lpc = malloc(sizeof(sp_lpc));
+    *lpc = calloc(1, sizeof(sp_lpc));
     return SP_OK;
 }
 
@@ -24,6 +29,8 @@ int sp_lpc_destroy(sp_lpc **lpc)
 int sp_lpc_init(sp_data *sp, sp_lpc *lpc, int framesize)
 {
     int i;
+    if (framesize < LPC_MINFRAME) framesize = LPC_MINFRAME;
+    if (framesize > LPC_MAXFRAME) framesize = LPC_MAXFRAME;
     lpc->counter = 0;
     lpc->clock = 0;
     lpc->block = 4;

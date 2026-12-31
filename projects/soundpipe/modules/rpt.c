@@ -1,3 +1,4 @@
+#include <math.h>
 #include <stdlib.h>
 #include "soundpipe.h"
 
@@ -5,7 +6,7 @@ static int sp_rpt_set(sp_rpt *p, SPFLOAT bpm, int div, int rep);
 
 int sp_rpt_create(sp_rpt **p)
 {
-    *p = malloc(sizeof(sp_rpt));
+    *p = calloc(1, sizeof(sp_rpt));
     return SP_OK;
 }
 
@@ -19,13 +20,14 @@ int sp_rpt_destroy(sp_rpt **p)
 
 int sp_rpt_init(sp_data *sp, sp_rpt *p, SPFLOAT maxdur)
 {
-    sp_auxdata_alloc(&p->aux, sizeof(SPFLOAT) * (uint32_t)maxdur * sp->sr);
+    SPFLOAT nsamps = round(maxdur * sp->sr);
+    p->size = nsamps < 1 ? 1 : (uint32_t)nsamps;
+    sp_auxdata_alloc(&p->aux, p->size * sizeof(SPFLOAT));
     p->playpos = 0;
     p->bufpos = 0;
     p->running = 0;
     p->reps = 4;
     p->count = p->reps;
-    p->size = (int)p->aux.size;
     p->sr = sp->sr;
     p->bpm = 130;
     p->div = 4;
@@ -39,21 +41,23 @@ int sp_rpt_compute(sp_data *sp, sp_rpt *p, SPFLOAT *trig,
 {
     SPFLOAT *buf = (SPFLOAT *)p->aux.ptr;
 
-    if (p->rc == SP_NOT_OK) {
-        *out = 0;
-        return SP_NOT_OK;
-    }
-
     if (*trig > 0) {
         p->rc = sp_rpt_set(p, p->bpm, p->div, p->rep);
         p->running = 1;
         p->playpos = 0;
         p->bufpos = 0;
         p->count = p->reps + 1;
+    } else if (p->rc == SP_OK && p->bufpos * sizeof(SPFLOAT) < p->aux.size) {
+        p->rc = sp_rpt_set(p, p->bpm, p->div, p->rep);
+    }
+
+    /* after an error, pass the input through until a trigger succeeds */
+    if (p->rc == SP_NOT_OK) {
+        *out = *in;
+        return SP_NOT_OK;
     }
 
     if (p->bufpos * sizeof(SPFLOAT) < p->aux.size) {
-        p->rc = sp_rpt_set(p, p->bpm, p->div, p->rep);
         buf[p->bufpos] = *in;
         p->bufpos++;
     } else {
@@ -75,16 +79,17 @@ int sp_rpt_compute(sp_data *sp, sp_rpt *p, SPFLOAT *trig,
 
 static int sp_rpt_set(sp_rpt *p, SPFLOAT bpm, int div, int rep)
 {
-    uint32_t size = (p->sr * (60.0 / bpm)) / (SPFLOAT) div;
+    double size = (p->sr * (60.0 / bpm)) / (SPFLOAT) div;
     p->reps = rep;
-    if (size * sizeof(SPFLOAT) > p->aux.size) {
+    /* range-check before converting; bpm or div may be zero or negative */
+    if (!(size >= 1)) {
+        fprintf(stderr, "Error: Size must be at least one sample.\n");
+        return SP_NOT_OK;
+    } else if (floor(size) > p->aux.size / sizeof(SPFLOAT)) {
         fprintf(stderr, "Error: not enough memory allocated for buffer.\n");
         return SP_NOT_OK;
-    } else if(size <= 0) {
-        fprintf(stderr, "Error: Size cannot be zero.\n");
-        return SP_NOT_OK;
     } else {
-        p->size = size;
+        p->size = (uint32_t)size;
     }
     return SP_OK;
 }

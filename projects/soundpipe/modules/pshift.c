@@ -107,7 +107,7 @@ static void addHorizontalSlider(void* ui_interface, const char* label, FAUSTFLOA
 
 int sp_pshift_create(sp_pshift **p)
 {
-    *p = malloc(sizeof(sp_pshift));
+    *p = calloc(1, sizeof(sp_pshift));
     return SP_OK;
 }
 

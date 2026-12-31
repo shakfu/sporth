@@ -167,6 +167,7 @@ add_custom_command(
         ${CMAKE_CURRENT_SOURCE_DIR}/lib/fft/fftlib.c
         ${CMAKE_CURRENT_SOURCE_DIR}/lib/fft/sp_fft.c
     COMMENT "Generating fft.c"
+    VERBATIM
 )
 
 # OpenLPC - needs concatenation
@@ -207,6 +208,7 @@ add_custom_command(
     COMMAND ${CMAKE_COMMAND} -E echo "#endif" >> ${SOUNDPIPE_GENERATED_HEADER}
     DEPENDS ${SOUNDPIPE_HEADER_SOURCES}
     COMMENT "Generating soundpipe.h"
+    VERBATIM
 )
 
 # Generate sp_base.h
@@ -220,6 +222,7 @@ add_custom_command(
     COMMAND ${CMAKE_COMMAND} -E echo "#endif" >> ${SP_BASE_GENERATED_HEADER}
     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/h/base.h
     COMMENT "Generating sp_base.h"
+    VERBATIM
 )
 
 # Custom target for generated headers
@@ -238,7 +241,8 @@ add_dependencies(soundpipe soundpipe_headers)
 # Set SPFLOAT type
 if(USE_DOUBLE)
     set(SPFLOAT "double")
-    target_compile_definitions(soundpipe PUBLIC USE_DOUBLE)
+    # empty value, to match the #define in the generated header
+    target_compile_definitions(soundpipe PUBLIC USE_DOUBLE=)
 else()
     set(SPFLOAT "float")
 endif()
@@ -284,6 +288,16 @@ target_compile_options(soundpipe PRIVATE
 if(MATH_LIBRARY)
     target_link_libraries(soundpipe PUBLIC ${MATH_LIBRARY})
 endif()
+
+# Edge-case tests, run by `make test`
+add_executable(soundpipe_edge_tests ${CMAKE_CURRENT_SOURCE_DIR}/test/edge_cases.c)
+target_link_libraries(soundpipe_edge_tests PRIVATE soundpipe)
+if(NOT NO_LIBSNDFILE AND SNDFILE_LIBRARY)
+    target_link_libraries(soundpipe_edge_tests PRIVATE ${SNDFILE_LIBRARY})
+endif()
+set_target_properties(soundpipe_edge_tests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+)
 
 # Export the library for other targets
 set_target_properties(soundpipe PROPERTIES

@@ -27,7 +27,7 @@ int sp_tdiv_compute(sp_data *sp, sp_tdiv *p, SPFLOAT *in, SPFLOAT *out)
     if(*in != 0) {
         if(p->counter == p->offset) *out = 1.0;
         else *out = 0.0;
-        p->counter = (p->counter + 1) % p->num;
+        p->counter = (p->counter + 1) % (p->num == 0 ? 1 : p->num);
     }
     return SP_OK;
 }

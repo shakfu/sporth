@@ -1012,7 +1012,7 @@ static void addHorizontalSlider(void* ui_interface, const char* label, FAUSTFLOA
 
 int sp_zitarev_create(sp_zitarev **p)
 {
-    *p = malloc(sizeof(sp_zitarev));
+    *p = calloc(1, sizeof(sp_zitarev));
     return SP_OK;
 }
 

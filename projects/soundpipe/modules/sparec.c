@@ -5,7 +5,7 @@
 
 int sp_sparec_create(sp_sparec **p)
 {
-    *p = malloc(sizeof(sp_sparec));
+    *p = calloc(1, sizeof(sp_sparec));
     return SP_OK;
 }
 

@@ -65,6 +65,7 @@ clean:
 
 # Run tests
 test: all
+	@$(BUILD_DIR)/bin/soundpipe_edge_tests
 	@./test.sh
 
 # Install to system (requires sudo for system directories)

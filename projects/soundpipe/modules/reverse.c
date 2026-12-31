@@ -4,7 +4,7 @@
 
 int sp_reverse_create(sp_reverse **p)
 {
-    *p = malloc(sizeof(sp_reverse));
+    *p = calloc(1, sizeof(sp_reverse));
     return SP_OK;
 }
 
@@ -18,10 +18,10 @@ int sp_reverse_destroy(sp_reverse **p)
 
 int sp_reverse_init(sp_data *sp, sp_reverse *p, SPFLOAT delay)
 {
-    size_t size = delay * sp->sr * sizeof(SPFLOAT) * 2;
+    SPFLOAT nsamps = delay * sp->sr * 2;
     p->bufpos = 0;
-    sp_auxdata_alloc(&p->buf, size);
-    p->bufsize = (uint32_t)p->buf.size / sizeof(SPFLOAT);
+    p->bufsize = nsamps < 1 ? 1 : (uint32_t)nsamps;
+    sp_auxdata_alloc(&p->buf, p->bufsize * sizeof(SPFLOAT));
     return SP_OK;
 }
 

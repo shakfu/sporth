@@ -50,7 +50,7 @@ static int delay_line_bytes_alloc(SPFLOAT sr, SPFLOAT iPitchMod, int n);
 static const SPFLOAT outputGain  = 0.35;
 static const SPFLOAT jpScale     = 0.25;
 int sp_revsc_create(sp_revsc **p){
-    *p = malloc(sizeof(sp_revsc));
+    *p = calloc(1, sizeof(sp_revsc));
     return SP_OK;
 }
 

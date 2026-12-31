@@ -4,7 +4,7 @@
 
 int sp_delay_create(sp_delay **p)
 {
-    *p = malloc(sizeof(sp_delay));
+    *p = calloc(1, sizeof(sp_delay));
     return SP_OK;
 }
 
@@ -18,8 +18,10 @@ int sp_delay_destroy(sp_delay **p)
 
 int sp_delay_init(sp_data *sp, sp_delay *p, SPFLOAT time)
 {
+    SPFLOAT nsamps = round(time * sp->sr);
     p->time = time;
-    p->bufsize = round(time * sp->sr);
+    /* clamp before converting: negative float to unsigned is undefined */
+    p->bufsize = nsamps < 1 ? 1 : (uint32_t)nsamps;
     sp_auxdata_alloc(&p->buf, p->bufsize * sizeof(SPFLOAT));
     p->bufpos = 0;
     p->feedback = 0;

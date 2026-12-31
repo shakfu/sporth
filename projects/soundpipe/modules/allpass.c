@@ -31,8 +31,14 @@ int sp_allpass_destroy(sp_allpass **p)
 int sp_allpass_init(sp_data *sp, sp_allpass *p, SPFLOAT looptime)
 {
     p->revtime = 3.5;
+    double nsamps = 0.5 + looptime * sp->sr;
+    /* a negative looptime would also make the feedback gain exceed 1 */
+    if(nsamps < 1) {
+        nsamps = 1;
+        looptime = 1.0 / sp->sr;
+    }
     p->looptime = looptime;
-    p->bufsize = 0.5 + looptime * sp->sr;
+    p->bufsize = (uint32_t)nsamps;
     sp_auxdata_alloc(&p->aux, p->bufsize * sizeof(SPFLOAT));
     p->prvt = 0.0;
     p->coef = 0.0;

@@ -29,10 +29,12 @@ int sp_randh_compute(sp_data *sp, sp_randh *p, SPFLOAT *in, SPFLOAT *out)
     if (p->counter == 0) {
         p->val = p->min + ((SPFLOAT) sp_rand(sp) / SP_RANDMAX) * (p->max - p->min);
 
-        if (p->freq == 0) {
-            p->dur = 1;
+        if (p->freq > 0) {
+            SPFLOAT dur = (sp->sr / p->freq) + 1;
+            /* near-zero frequencies exceed the uint32_t range */
+            p->dur = dur < (SPFLOAT)UINT32_MAX ? (uint32_t)dur : UINT32_MAX;
         } else {
-            p->dur = (sp->sr / p->freq) + 1;
+            p->dur = 1;
         }
 
         *out = p->val;

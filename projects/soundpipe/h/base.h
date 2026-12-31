@@ -3,7 +3,11 @@
 
 #define SP_BUFSIZE 4096
 #ifndef SPFLOAT
+#ifdef USE_DOUBLE
+#define SPFLOAT double
+#else
 #define SPFLOAT float
+#endif
 #endif
 #define SP_OK 1
 #define SP_NOT_OK 0

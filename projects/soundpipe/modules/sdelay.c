@@ -24,6 +24,7 @@ int sp_sdelay_destroy(sp_sdelay **p)
 int sp_sdelay_init(sp_data *sp, sp_sdelay *p, int size)
 {
     int n;
+    if(size < 1) size = 1;
     p->size = size;
     p->buf = malloc(size * sizeof(SPFLOAT));
     for(n = 0; n < p->size; n++) p->buf[n] = 0;

@@ -66,6 +66,10 @@ int nano_create(nanosamp **smp, const char *ini, int sr)
 
 int nano_select_from_index(nanosamp *smp, uint32_t pos)
 {
+    if (smp->dict.nval == 0) {
+        smp->selected = 0;
+        return SP_NOT_OK;
+    }
     pos %= smp->dict.nval;
     smp->selected = 1;
     smp->sample = smp->index[pos];
@@ -189,14 +193,18 @@ int nano_destroy_index(nanosamp *smp)
 int sp_nsmp_create(sp_nsmp **p)
 {
     *p = malloc(sizeof(sp_nsmp));
+    (*p)->smp = NULL;
     return SP_OK;
 }
 
 int sp_nsmp_destroy(sp_nsmp **p)
 {
     sp_nsmp *pp = *p;
-    nano_destroy_index(pp->smp);
-    nano_destroy(&pp->smp);
+    /* smp is NULL if init failed or never ran */
+    if (pp->smp != NULL) {
+        nano_destroy_index(pp->smp);
+        nano_destroy(&pp->smp);
+    }
     free(*p);
     return SP_OK;
 }
@@ -205,6 +213,7 @@ int sp_nsmp_init(sp_data *sp, sp_nsmp *p, sp_ftbl *ft, int sr, const char *ini)
 {
     if (nano_create(&p->smp, ini, sr) == SP_NOT_OK) {
         nano_destroy(&p->smp);
+        p->smp = NULL;
         return SP_NOT_OK;
     }
     nano_create_index(p->smp);
